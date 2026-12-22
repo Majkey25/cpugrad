@@ -387,6 +387,12 @@ namespace cpugrad
 				learningRateDecay = decay;
 			}
 
+			// L2 weight decay, as PyTorch Adam's weight_decay (see AdamOptimizerT::SetWeightDecay()). 0, the default, for none.
+			void SetWeightDecay(float weightDecay)
+			{
+				this->weightDecay = weightDecay;
+			}
+
 			// Weights for TrainModel() to start from, in GetWeights() order, instead of random ones. An empty vector (the
 			// default) means random weights. Throws std::invalid_argument if the count doesn't match the model.
 			void SetInitialWeights(std::vector<float> weights)
@@ -413,6 +419,7 @@ namespace cpugrad
 			size_t GetNumThreads() const { return modelTrainerWorkers.size(); }
 			float GetLearningRate() const { return initialLearningRate; }
 			float GetLearningRateDecay() const { return learningRateDecay; }
+			float GetWeightDecay() const { return weightDecay; }
 			size_t GetTrainingSize() const { return trainingSize; }
 			size_t GetMiniBatchSize() const { return miniBatchSize; }
 
@@ -541,6 +548,7 @@ namespace cpugrad
 					trainingData.ShuffleBatches();
 
 					mainWorker->GetOptimizer().SetLearningRate(learningRate);
+					mainWorker->GetOptimizer().SetWeightDecay(weightDecay);
 					mainWorker->GetOptimizer().ResetGradients();
 
 					size_t currentBatchNum = 0;
@@ -970,6 +978,7 @@ namespace cpugrad
 			size_t miniBatchSize = 16;
 			float initialLearningRate = 0.004f;
 			float learningRateDecay = 0.993f;
+			float weightDecay = 0;
 			size_t epochsCompleted = 0;
 			size_t bestEpoch = 0;
 			std::mt19937 rand;
