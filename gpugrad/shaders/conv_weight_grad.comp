@@ -189,12 +189,12 @@ void main()
 
 	// The tile's weights are a slice of each input's column of the tap
 	for (uint j = lane; j < TILE_WEIGHTS; j += GROUP_SIZE)
-		arena[partialBase + k * TAP_WEIGHTS + (j / OUT_TILE) * OUT + outStart + (j % OUT_TILE)] = SubgroupsTotal(j);
+		Store(partialBase + k * TAP_WEIGHTS + (j / OUT_TILE) * OUT + outStart + (j % OUT_TILE), SubgroupsTotal(j));
 
 	// The bias gradient goes after all the taps' weights
 	if (doBias)
 	{
 		for (uint o = lane; o < OUT_TILE; o += GROUP_SIZE)
-			arena[partialBase + K * TAP_WEIGHTS + outStart + o] = SubgroupsTotal(WEIGHT_VECS * 4 + o);
+			Store(partialBase + K * TAP_WEIGHTS + outStart + o, SubgroupsTotal(WEIGHT_VECS * 4 + o));
 	}
 }
