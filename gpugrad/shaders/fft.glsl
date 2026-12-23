@@ -19,17 +19,10 @@ vec2 ComplexMul(vec2 a, vec2 b)
 	return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
 }
 
-// The arena's memory as read-only complex values (see ArenaReadOnly in common.glsl), for the twiddle table. The table's
-// offset is a multiple of 16, as all arena allocations are.
-layout(std430, binding = 0) readonly restrict buffer ArenaReadOnly2
-{
-	vec2 readOnlyArena2[];
-};
-
 // exp(-2 pi i index / TABLE_N)
 vec2 Twiddle(uint index)
 {
-	return readOnlyArena2[(twiddleTable >> 1) + index];
+	return vec2(arena[twiddleTable + 2 * index], arena[twiddleTable + 2 * index + 1]);
 }
 
 // Transforms fftA in place (the passes alternate between fftA and fftB; an odd number ends with a copy back). Starts
