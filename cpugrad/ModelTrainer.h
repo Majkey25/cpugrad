@@ -652,7 +652,11 @@ namespace cpugrad
 						}
 
 						if (trainerValidates)
+						{
+							const auto start = Clock::now();
 							miniBatchTrainer->ComputeValidationOutput(verifyOutput.data(), mainWorker->GetOptimizer());
+							times.DeviceVerify = std::chrono::duration<double>(Clock::now() - start).count();
+						}
 
 						for (auto& partStats : lossStats)
 							std::fill(partStats.begin(), partStats.end(), 0.0);
@@ -761,6 +765,7 @@ namespace cpugrad
 				double Epoch = 0;
 				double Train = 0;
 				double Verify = 0;
+				double DeviceVerify = 0;	// synchronous validation before the CPU loss overlaps training
 				double ThreadTotal = 0;
 				double ThreadForward = 0;
 				double ThreadBack = 0;
@@ -952,7 +957,11 @@ namespace cpugrad
 
 				if (epoch == 0)
 				{
-					if (times.Overlapped)
+					if (times.Overlapped && times.DeviceVerify > 0)
+						std::cout << "Train: " << times.Train << " Verify: " << times.DeviceVerify
+							<< " (GPU) Other: " << (times.Epoch - times.Train - times.DeviceVerify)
+							<< " Loss: " << times.Verify << " (during the next epoch)" << std::endl;
+					else if (times.Overlapped)
 						std::cout << "Train: " << times.Train << " Other: " << (times.Epoch - times.Train) << " Verify: " << times.Verify << " (during the next epoch)" << std::endl;
 					else
 						std::cout << "Train: " << times.Train << " Verify: " << times.Verify << " Other: " << (times.Epoch - times.Train - times.Verify) << std::endl;
