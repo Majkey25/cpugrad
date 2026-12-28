@@ -3,6 +3,11 @@
 
 add_executable(cpugrad-test Test.cpp Torch.h Tests.h)
 
+if (TARGET gpugrad)
+	add_executable(gpu-spectral-test GpuSpectralTest.cpp GpuTestModel.h)
+	target_link_libraries(gpu-spectral-test PRIVATE gpugrad)
+endif()
+
 find_package(Torch QUIET)
 
 if(Torch_FOUND)
