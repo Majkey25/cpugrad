@@ -501,8 +501,6 @@ namespace cpugrad
 				// Each worker has a thread that runs one task per round, until the pool goes out of scope
 				const size_t numWorkers = modelTrainerWorkers.size();
 
-				WorkerPoolT<Worker> workerPool(modelTrainerWorkers);
-
 				// While a mini-batch trainer trains, the CPU workers are free, so each epoch is validated on workers 1 and
 				// up while the next one trains. (Worker 0's model is the optimizer's, which training changes.) The results
 				// are the same as validating straight away; only the epoch's line is printed an epoch later.
@@ -516,6 +514,9 @@ namespace cpugrad
 				std::vector<std::vector<double>> lossStats(numWorkers, std::vector<double>(numLossStats, 0.0));
 				double overlappedTrainingLoss = 0;	// for a loss without mean statistics
 				std::vector<Clock::time_point> validatorFinish(numWorkers);
+
+				// Join outstanding validation before its shared data is destroyed, even on an early exit.
+				WorkerPoolT<Worker> workerPool(modelTrainerWorkers);
 
 				// The epoch being validated in the background
 				struct PendingValidation
